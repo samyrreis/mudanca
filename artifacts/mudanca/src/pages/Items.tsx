@@ -19,6 +19,7 @@ export default function Items() {
 
   const [markPurchasedDialogOpen, setMarkPurchasedDialogOpen] = useState(false);
   const [purchasingItem, setPurchasingItem] = useState<Item | null>(null);
+  const [editPurchaseMode, setEditPurchaseMode] = useState(false);
 
   const queryParams = {
     ...(categoria !== "all" && { categoria }),
@@ -42,6 +43,13 @@ export default function Items() {
 
   const handleMarkPurchased = (item: Item) => {
     setPurchasingItem(item);
+    setEditPurchaseMode(false);
+    setMarkPurchasedDialogOpen(true);
+  };
+
+  const handleEditPurchase = (item: Item) => {
+    setPurchasingItem(item);
+    setEditPurchaseMode(true);
     setMarkPurchasedDialogOpen(true);
   };
 
@@ -59,8 +67,8 @@ export default function Items() {
       </div>
 
       <div className="flex flex-col md:flex-row gap-4 p-4 bg-card rounded-xl border">
-        <Input 
-          placeholder="Buscar itens..." 
+        <Input
+          placeholder="Buscar itens..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="md:max-w-xs"
@@ -93,11 +101,12 @@ export default function Items() {
       ) : (
         <div className="space-y-3">
           {items?.map((item) => (
-            <ItemCard 
-              key={item.id} 
-              item={item} 
+            <ItemCard
+              key={item.id}
+              item={item}
               onEdit={handleEdit}
               onMarkPurchased={handleMarkPurchased}
+              onEditPurchase={handleEditPurchase}
             />
           ))}
           {items?.length === 0 && (
@@ -111,16 +120,17 @@ export default function Items() {
         </div>
       )}
 
-      <ItemDialog 
-        open={itemDialogOpen} 
-        onOpenChange={setItemDialogOpen} 
-        item={editingItem} 
+      <ItemDialog
+        open={itemDialogOpen}
+        onOpenChange={setItemDialogOpen}
+        item={editingItem}
       />
 
-      <MarkPurchasedDialog 
-        open={markPurchasedDialogOpen} 
-        onOpenChange={setMarkPurchasedDialogOpen} 
-        item={purchasingItem} 
+      <MarkPurchasedDialog
+        open={markPurchasedDialogOpen}
+        onOpenChange={setMarkPurchasedDialogOpen}
+        item={purchasingItem}
+        editMode={editPurchaseMode}
       />
     </div>
   );
