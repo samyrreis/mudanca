@@ -1,0 +1,447 @@
+Quero criar um web app completo para controle financeiro da mudança de apartamento.
+
+A ideia é ser um painel/app pessoal onde eu acompanho tudo o que planejei comprar, o valor que eu pretendia pagar, o que já foi comprado, quanto eu paguei de fato e se economizei ou gastei mais do que o planejado.
+
+O app precisa ser bonito, simples, responsivo e com persistência de dados.
+
+==================================================
+OBJETIVO DO APP
+==================================================
+
+Quero um sistema para:
+
+1. visualizar todos os itens da mudança organizados por categoria
+2. registrar quais itens já foram comprados
+3. informar o valor real pago
+4. comparar valor planejado vs valor real
+5. calcular automaticamente economia ou prejuízo por item
+6. mostrar totais por categoria e total geral
+7. mostrar quanto ainda falta comprar
+8. salvar tudo permanentemente
+9. permitir editar informações depois
+10. ter dashboard, filtros, progresso e gráficos
+
+==================================================
+ESTRUTURA DAS CATEGORIAS
+==================================================
+
+O app deve trabalhar com estas 3 categorias principais:
+
+- Essencial
+- Básico
+- Luxo
+
+Além disso, quero que exista também uma classificação de prioridade/fase:
+- Essencial
+- Básico
+- Completo
+
+Se fizer sentido, pode manter “Luxo” como categoria visual e também permitir tratar isso como a camada “Completo” na lógica do app.
+
+==================================================
+DADOS INICIAIS DA PLANILHA
+==================================================
+
+Cadastrar automaticamente os seguintes itens no sistema.
+
+-------------------------
+CATEGORIA: ESSENCIAL
+-------------------------
+
+- Colchão — 3355
+- Geladeira — 3000
+- Fogão — 800
+- Microondas — 650
+- Roupa de cama — 150
+- Lençol de elástico — 60
+- 2 x Travesseiro — 200
+- Cobertor — 60
+- 4 x Toalha de banho — 320
+- 2 x Toalha de rosto — 60
+- Lixeira banheiro e escova de banheiro — 60
+- Lixeira cozinha — 120
+- Kit panela — 500
+- Faca cozinha — 50
+- Kit talheres — 70
+- Kit copo — 40
+- Kit prato — 500
+- Tábua de corte — 150
+- Bowl de culinária — 100
+- Pano de prato — 10
+- Pote de armazenar comida — 50
+- Escorredor — 90
+- Peneira — 16
+- Balança — 25
+- Tapete de louça — 20
+- Kit vassoura, pá e rodo — 80
+- Pano de chão — 30
+- Balde — 20
+- Kit de ferramenta — 50
+- Varal — 60
+- Filtro de água básico — 100
+- Ralador — 12
+- Abridor de lata — 18
+- Ventilador — 180
+- Kit cozinha (amassador de alho, descascador, amassador de batata, espremedor de limão) — 20
+- Processador manual — 15
+- Kit 10 peças utensílios cozinha (tipo espátula, pegador de carne, pegador de macarrão etc.) — 45
+- Coador de café — sem valor definido na planilha, manter como item sem preço planejado
+- Sanduicheira — 80
+- Caução — 6000
+
+-------------------------
+CATEGORIA: BÁSICO
+-------------------------
+
+- Cama baú — 800
+- Sofá — 1500
+- Mesa sala + 6 cadeiras — 3000
+- Guarda roupa — 1400
+- TV sala — 4500
+- Cabides — 50
+- Ferro de passar — 100
+- Air fryer — 500
+- Liquidificador — 250
+- Batedeira — 300
+- Forma para bolo — 16
+- Kit 3 assadeiras — 50
+- Jogo americanos — 30
+- Kit 3 travessas de vidro — 95
+- Almofadas sofá — 80
+- Tábua de passar — 80
+- Aspirador de pó — 170
+- Mope — 130
+- Cesto de roupa suja — 50
+- Tapete de banheiro — 30
+- Kit de banheiro — 50
+- Mixer/processador — 170
+- Panela de pressão — 180
+- Cuscuzeira — 30
+- Forma de pizza — 30
+- Chaleira elétrica — 130
+- Máquina de lavar — 1800
+- 2 x mesas de escritório — 2000
+- 2 x cadeiras de escritório — 2400
+- Organizador de Hot Wheels — 100
+- Filtro de água top — 600
+- Cortador de pizza — 12
+- Kit medidor — 30
+- Tapete cozinha — 30
+- Panela de arroz elétrica — 200
+- Boleira — 60
+- Cortador de bolo — 15
+
+-------------------------
+CATEGORIA: LUXO
+-------------------------
+
+- Mesa de cabeceira — 800
+- Rack — 1500
+- TV quarto — 2500
+- Robô aspirador — 4200
+- Alexa — 420
+- 6 x Luzes inteligentes — 240
+- Lava louça — 2000
+- Adega — 700
+- Blender — 150
+- Cabeceira — 600
+
+==================================================
+CAMPOS DE CADA ITEM
+==================================================
+
+Cada item deve ter estes campos:
+
+- id
+- nome
+- categoria
+- valorPlanejado
+- valorPago
+- comprado (sim/não)
+- dataCompra
+- loja
+- linkProduto
+- observacoes
+- quantidade
+- prioridade
+- formaPagamento
+- parcelado (sim/não)
+- numeroParcelas
+- custoEntrega
+- custoMontagem
+- custoExtra
+- totalRealFinal
+
+Regras:
+- totalRealFinal = valorPago + custoEntrega + custoMontagem + custoExtra
+- se valorPlanejado estiver vazio, o item continua válido e o sistema deve aceitar isso
+- itens não comprados devem aparecer com status visual claro
+
+==================================================
+FUNCIONALIDADES PRINCIPAIS
+==================================================
+
+1. LISTAGEM DE ITENS
+- mostrar todos os itens em cards ou tabela bonita
+- agrupar por categoria
+- permitir expandir/recolher categorias
+- mostrar subtotal planejado e subtotal real por categoria
+
+2. REGISTRO DE COMPRA
+- marcar item como comprado
+- ao marcar, abrir campos para preencher:
+  - valor pago
+  - data da compra
+  - loja
+  - observações
+  - forma de pagamento
+  - parcelas
+  - frete
+  - montagem
+  - extras
+
+3. COMPARAÇÃO FINANCEIRA
+Para cada item calcular:
+- diferença absoluta = valorPlanejado - totalRealFinal
+- diferença percentual
+- status:
+  - “economizou”
+  - “gastou a mais”
+  - “ainda não comprado”
+  - “sem valor planejado para comparar”
+
+4. TOTAIS E KPIs
+Calcular automaticamente:
+- total planejado geral
+- total real gasto geral
+- total economizado
+- total excedido
+- saldo final da mudança
+- quanto falta gastar
+- quantos itens já foram comprados
+- quantos itens faltam comprar
+- percentual de conclusão da mudança
+- percentual de conclusão por categoria
+
+5. FILTROS E BUSCA
+Criar filtros por:
+- categoria
+- comprado / não comprado
+- economizou / gastou mais
+- faixa de preço
+- prioridade
+- forma de pagamento
+
+Criar também:
+- busca por nome do item
+- ordenação por valor planejado
+- ordenação por valor pago
+- ordenação por diferença
+- ordenação por data de compra
+
+6. EDIÇÃO
+- editar qualquer item depois
+- desmarcar item como comprado
+- alterar valor planejado
+- adicionar novos itens manualmente
+- excluir itens criados manualmente
+- duplicar item
+
+==================================================
+DASHBOARD
+==================================================
+
+No topo do app criar um dashboard moderno com cards mostrando:
+
+- Total planejado
+- Total gasto real
+- Diferença acumulada
+- Itens comprados
+- Itens restantes
+- Percentual concluído
+- Categoria mais cara
+- Categoria com maior economia
+- Categoria com maior estouro de orçamento
+
+Também quero:
+- barra geral de progresso da mudança
+- barra de progresso por categoria
+
+==================================================
+GRÁFICOS
+==================================================
+
+Adicionar gráficos bonitos e simples:
+
+1. gráfico de barras:
+- planejado vs real por categoria
+
+2. gráfico de pizza ou donut:
+- distribuição dos gastos reais por categoria
+
+3. gráfico de colunas:
+- top 10 itens mais caros
+
+4. gráfico de comparação:
+- itens onde economizei mais
+- itens onde gastei mais
+
+5. gráfico de progresso:
+- percentual de compras concluídas por categoria
+
+==================================================
+REGRAS VISUAIS
+==================================================
+
+Quero destaque visual claro:
+
+- verde = economizou
+- vermelho = gastou mais
+- amarelo = item ainda não comprado
+- cinza = item sem valor planejado
+- azul = item comprado dentro do esperado
+
+Quero interface:
+- moderna
+- limpa
+- minimalista
+- responsiva
+- agradável no desktop e no celular
+- com aparência de app financeiro/painel pessoal premium
+
+==================================================
+PERSISTÊNCIA DE DADOS
+==================================================
+
+As informações precisam ficar salvas permanentemente.
+
+Preferência:
+- backend real com banco de dados
+
+Sugestão de stack:
+- Frontend: React ou Next.js
+- Backend: Node.js com Express
+- Banco: SQLite ou PostgreSQL
+- ORM: Prisma (se quiser)
+
+Quero persistência para:
+- itens
+- valores pagos
+- observações
+- datas
+- filtros salvos
+- preferências de visualização
+
+Se quiser simplificar no início, pode usar localStorage, mas prefiro uma solução com banco real.
+
+==================================================
+FUNCIONALIDADES EXTRAS IMPORTANTES
+==================================================
+
+Quero também estas funções:
+
+1. SIMULAÇÃO DE CENÁRIOS
+- cenário otimista
+- cenário real
+- cenário caro
+- mostrar quanto a mudança custaria em cada cenário
+
+2. ALERTAS INTELIGENTES
+- avisar quando um item ultrapassar muito o valor planejado
+- avisar quando uma categoria estourar o orçamento
+- avisar quando eu estiver perto do total planejado geral
+- avisar itens essenciais que ainda não foram comprados
+
+3. PREVISÃO
+- mostrar quanto ainda falta gastar para concluir tudo
+- mostrar quanto falta para concluir só o essencial
+- mostrar quanto falta para concluir essencial + básico
+- mostrar quanto falta para concluir tudo incluindo luxo/completo
+
+4. RELATÓRIOS
+- exportar PDF
+- exportar Excel/CSV
+- relatório por categoria
+- relatório geral da mudança
+- relatório só dos itens comprados
+- relatório de economia/prejuízo
+
+5. TIMELINE
+- tela ou seção com linha do tempo de compras
+- mostrar quando cada item foi comprado
+- mostrar evolução do gasto ao longo do tempo
+
+6. META DE ORÇAMENTO
+- permitir definir um orçamento máximo total
+- permitir definir orçamento por categoria
+- mostrar visualmente quanto já foi consumido de cada orçamento
+
+7. MODO DE USO PESSOAL
+- pode começar sem login
+- mas estruturar o projeto para depois poder ter login/autenticação
+- se quiser, já pode incluir login simples só para mim
+
+==================================================
+CÁLCULOS IMPORTANTES
+==================================================
+
+Implementar corretamente:
+
+- total planejado da categoria = soma dos valores planejados dos itens da categoria
+- total real da categoria = soma do totalRealFinal dos itens comprados da categoria
+- diferença da categoria = total planejado - total real
+- total planejado geral = soma de todas as categorias
+- total real geral = soma de tudo que foi efetivamente gasto
+- economia total = soma dos itens em que paguei menos que o planejado
+- prejuízo total = soma dos itens em que paguei mais que o planejado
+- saldo final = total planejado - total real
+- percentual concluído = itens comprados / total de itens com valor definido ou total de itens cadastrados
+
+Se o item não tiver valor planejado, ele não deve quebrar os cálculos.
+
+==================================================
+TELAS / SEÇÕES DO APP
+==================================================
+
+Quero pelo menos estas páginas ou seções:
+
+1. Dashboard
+2. Lista de Itens
+3. Categorias
+4. Relatórios
+5. Timeline de Compras
+6. Configurações
+7. Exportação de dados
+
+==================================================
+EXPERIÊNCIA DE USO
+==================================================
+
+Quero que o app já venha:
+- funcional
+- pronto para rodar no Replit
+- com dados mockados usando exatamente os itens acima
+- com seed inicial no banco
+- com layout bonito
+- com componentes reutilizáveis
+- com código organizado
+- com README explicando como rodar
+
+==================================================
+BÔNUS
+==================================================
+
+Se possível, incluir também:
+
+- modo claro e modo escuro
+- edição rápida inline
+- checkbox de comprado direto na lista
+- animações suaves
+- badges visuais por status
+- resumo “o que falta comprar urgente”
+- resumo “onde mais economizei”
+- resumo “onde mais extrapolei”
+- campo para anexar link do produto ou da loja
+- opção de adicionar notas gerais da mudança
+
+Crie esse projeto completo, bem estruturado, bonito e pronto para desenvolvimento no Replit.

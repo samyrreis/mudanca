@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Controle Financeiro da Mudança
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: items
+    description: Moving items management
+  - name: dashboard
+    description: Dashboard summary and KPIs
+  - name: budget
+    description: Budget settings
 paths:
   /healthz:
     get:
@@ -24,6 +29,275 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /items:
+    get:
+      operationId: listItems
+      tags: [items]
+      summary: List all moving items
+      parameters:
+        - name: categoria
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: comprado
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: prioridade
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+    post:
+      operationId: createItem
+      tags: [items]
+      summary: Create a new item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateItemBody"
+      responses:
+        "201":
+          description: Created item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /items/{id}:
+    get:
+      operationId: getItem
+      tags: [items]
+      summary: Get a single item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateItem
+      tags: [items]
+      summary: Update an item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateItemBody"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteItem
+      tags: [items]
+      summary: Delete an item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /items/{id}/comprar:
+    patch:
+      operationId: markItemComprado
+      tags: [items]
+      summary: Mark item as purchased
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComprarItemBody"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPIs and summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/por-categoria:
+    get:
+      operationId: getDashboardPorCategoria
+      tags: [dashboard]
+      summary: Get totals and progress per category
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoriaStats"
+
+  /dashboard/timeline:
+    get:
+      operationId: getTimeline
+      tags: [dashboard]
+      summary: Get purchase timeline (items ordered by purchase date)
+      responses:
+        "200":
+          description: Timeline of purchased items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimelineEntry"
+
+  /dashboard/top-itens:
+    get:
+      operationId: getTopItens
+      tags: [dashboard]
+      summary: Get top 10 most expensive items by planned value
+      responses:
+        "200":
+          description: Top items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+
+  /dashboard/alertas:
+    get:
+      operationId: getAlertas
+      tags: [dashboard]
+      summary: Get smart alerts
+      responses:
+        "200":
+          description: Active alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alerta"
+
+  /budget:
+    get:
+      operationId: getBudget
+      tags: [budget]
+      summary: Get budget settings
+      responses:
+        "200":
+          description: Budget settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+    put:
+      operationId: updateBudget
+      tags: [budget]
+      summary: Update budget settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBudgetBody"
+      responses:
+        "200":
+          description: Updated budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +308,332 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        categoria:
+          type: string
+        valorPlanejado:
+          type: ["number", "null"]
+        valorPago:
+          type: ["number", "null"]
+        comprado:
+          type: boolean
+        dataCompra:
+          type: ["string", "null"]
+        loja:
+          type: ["string", "null"]
+        linkProduto:
+          type: ["string", "null"]
+        observacoes:
+          type: ["string", "null"]
+        quantidade:
+          type: integer
+        prioridade:
+          type: string
+        formaPagamento:
+          type: ["string", "null"]
+        parcelado:
+          type: boolean
+        numeroParcelas:
+          type: ["integer", "null"]
+        custoEntrega:
+          type: ["number", "null"]
+        custoMontagem:
+          type: ["number", "null"]
+        custoExtra:
+          type: ["number", "null"]
+        totalRealFinal:
+          type: ["number", "null"]
+        isDeletable:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - nome
+        - categoria
+        - valorPlanejado
+        - valorPago
+        - comprado
+        - dataCompra
+        - loja
+        - linkProduto
+        - observacoes
+        - quantidade
+        - prioridade
+        - formaPagamento
+        - parcelado
+        - numeroParcelas
+        - custoEntrega
+        - custoMontagem
+        - custoExtra
+        - totalRealFinal
+        - isDeletable
+        - createdAt
+        - updatedAt
+
+    CreateItemBody:
+      type: object
+      properties:
+        nome:
+          type: string
+        categoria:
+          type: string
+        valorPlanejado:
+          type: ["number", "null"]
+        quantidade:
+          type: integer
+        prioridade:
+          type: string
+        linkProduto:
+          type: ["string", "null"]
+        observacoes:
+          type: ["string", "null"]
+      required:
+        - nome
+        - categoria
+        - prioridade
+
+    UpdateItemBody:
+      type: object
+      properties:
+        nome:
+          type: ["string", "null"]
+        categoria:
+          type: ["string", "null"]
+        valorPlanejado:
+          type: ["number", "null"]
+        valorPago:
+          type: ["number", "null"]
+        comprado:
+          type: ["boolean", "null"]
+        dataCompra:
+          type: ["string", "null"]
+        loja:
+          type: ["string", "null"]
+        linkProduto:
+          type: ["string", "null"]
+        observacoes:
+          type: ["string", "null"]
+        quantidade:
+          type: ["integer", "null"]
+        prioridade:
+          type: ["string", "null"]
+        formaPagamento:
+          type: ["string", "null"]
+        parcelado:
+          type: ["boolean", "null"]
+        numeroParcelas:
+          type: ["integer", "null"]
+        custoEntrega:
+          type: ["number", "null"]
+        custoMontagem:
+          type: ["number", "null"]
+        custoExtra:
+          type: ["number", "null"]
+
+    ComprarItemBody:
+      type: object
+      properties:
+        valorPago:
+          type: number
+        dataCompra:
+          type: ["string", "null"]
+        loja:
+          type: ["string", "null"]
+        observacoes:
+          type: ["string", "null"]
+        formaPagamento:
+          type: ["string", "null"]
+        parcelado:
+          type: ["boolean", "null"]
+        numeroParcelas:
+          type: ["integer", "null"]
+        custoEntrega:
+          type: ["number", "null"]
+        custoMontagem:
+          type: ["number", "null"]
+        custoExtra:
+          type: ["number", "null"]
+      required:
+        - valorPago
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalPlanejado:
+          type: number
+        totalGasto:
+          type: number
+        diferenca:
+          type: number
+        economiaTotal:
+          type: number
+        prejuizoTotal:
+          type: number
+        itensComprados:
+          type: integer
+        itensFaltando:
+          type: integer
+        totalItens:
+          type: integer
+        percentualConcluido:
+          type: number
+        faltaGastarEssencial:
+          type: number
+        faltaGastarBasico:
+          type: number
+        faltaGastarTudo:
+          type: number
+        categoriaMaisCara:
+          type: string
+        categoriaComMaiorEconomia:
+          type: string
+        categoriaComMaiorEstouro:
+          type: string
+        orcamentoGeral:
+          type: ["number", "null"]
+      required:
+        - totalPlanejado
+        - totalGasto
+        - diferenca
+        - economiaTotal
+        - prejuizoTotal
+        - itensComprados
+        - itensFaltando
+        - totalItens
+        - percentualConcluido
+        - faltaGastarEssencial
+        - faltaGastarBasico
+        - faltaGastarTudo
+        - categoriaMaisCara
+        - categoriaComMaiorEconomia
+        - categoriaComMaiorEstouro
+        - orcamentoGeral
+
+    CategoriaStats:
+      type: object
+      properties:
+        categoria:
+          type: string
+        totalPlanejado:
+          type: number
+        totalGasto:
+          type: number
+        diferenca:
+          type: number
+        itensComprados:
+          type: integer
+        totalItens:
+          type: integer
+        percentualConcluido:
+          type: number
+        orcamentoCategoria:
+          type: ["number", "null"]
+      required:
+        - categoria
+        - totalPlanejado
+        - totalGasto
+        - diferenca
+        - itensComprados
+        - totalItens
+        - percentualConcluido
+        - orcamentoCategoria
+
+    TimelineEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        categoria:
+          type: string
+        valorPago:
+          type: ["number", "null"]
+        totalRealFinal:
+          type: ["number", "null"]
+        dataCompra:
+          type: ["string", "null"]
+        loja:
+          type: ["string", "null"]
+      required:
+        - id
+        - nome
+        - categoria
+        - valorPago
+        - totalRealFinal
+        - dataCompra
+        - loja
+
+    Alerta:
+      type: object
+      properties:
+        tipo:
+          type: string
+        titulo:
+          type: string
+        mensagem:
+          type: string
+        severidade:
+          type: string
+        itemId:
+          type: ["integer", "null"]
+      required:
+        - tipo
+        - titulo
+        - mensagem
+        - severidade
+        - itemId
+
+    Budget:
+      type: object
+      properties:
+        id:
+          type: integer
+        orcamentoGeral:
+          type: ["number", "null"]
+        orcamentoEssencial:
+          type: ["number", "null"]
+        orcamentoBasico:
+          type: ["number", "null"]
+        orcamentoLuxo:
+          type: ["number", "null"]
+        notasGerais:
+          type: ["string", "null"]
+      required:
+        - id
+        - orcamentoGeral
+        - orcamentoEssencial
+        - orcamentoBasico
+        - orcamentoLuxo
+        - notasGerais
+
+    UpdateBudgetBody:
+      type: object
+      properties:
+        orcamentoGeral:
+          type: ["number", "null"]
+        orcamentoEssencial:
+          type: ["number", "null"]
+        orcamentoBasico:
+          type: ["number", "null"]
+        orcamentoLuxo:
+          type: ["number", "null"]
+        notasGerais:
+          type: ["string", "null"]
