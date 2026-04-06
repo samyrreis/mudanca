@@ -325,3 +325,47 @@ export const UpdateBudgetResponse = zod.object({
   orcamentoLuxo: zod.number().nullable(),
   notasGerais: zod.string().nullable(),
 });
+
+/**
+ * @summary Get savings summary
+ */
+export const GetPoupancaSummaryResponse = zod.object({
+  totalGuardado: zod.number(),
+  totalGasto: zod.number(),
+  saldoDisponivel: zod.number(),
+  totalPlanejado: zod.number(),
+  faltaParaMeta: zod.number(),
+  percentualMeta: zod.number(),
+});
+
+/**
+ * @summary List all savings entries
+ */
+export const ListPoupancaEntriesResponseItem = zod.object({
+  id: zod.number(),
+  descricao: zod.string(),
+  valor: zod.number(),
+  tipo: zod.string(),
+  data: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListPoupancaEntriesResponse = zod.array(
+  ListPoupancaEntriesResponseItem,
+);
+
+/**
+ * @summary Create a savings entry
+ */
+export const CreatePoupancaEntryBody = zod.object({
+  descricao: zod.string(),
+  valor: zod.number(),
+  tipo: zod.string(),
+  data: zod.string(),
+});
+
+/**
+ * @summary Delete a savings entry
+ */
+export const DeletePoupancaEntryParams = zod.object({
+  id: zod.coerce.number(),
+});

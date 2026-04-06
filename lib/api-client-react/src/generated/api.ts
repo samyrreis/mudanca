@@ -22,11 +22,14 @@ import type {
   CategoriaStats,
   ComprarItemBody,
   CreateItemBody,
+  CreatePoupancaEntryBody,
   DashboardSummary,
   ErrorResponse,
   HealthStatus,
   Item,
   ListItemsParams,
+  PoupancaEntry,
+  PoupancaSummary,
   TimelineEntry,
   UpdateBudgetBody,
   UpdateItemBody,
@@ -1153,4 +1156,324 @@ export const useUpdateBudget = <
   TContext
 > => {
   return useMutation(getUpdateBudgetMutationOptions(options));
+};
+
+/**
+ * @summary Get savings summary
+ */
+export const getGetPoupancaSummaryUrl = () => {
+  return `/api/poupanca/summary`;
+};
+
+export const getPoupancaSummary = async (
+  options?: RequestInit,
+): Promise<PoupancaSummary> => {
+  return customFetch<PoupancaSummary>(getGetPoupancaSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPoupancaSummaryQueryKey = () => {
+  return [`/api/poupanca/summary`] as const;
+};
+
+export const getGetPoupancaSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPoupancaSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPoupancaSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPoupancaSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPoupancaSummary>>
+  > = ({ signal }) => getPoupancaSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPoupancaSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPoupancaSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPoupancaSummary>>
+>;
+export type GetPoupancaSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get savings summary
+ */
+
+export function useGetPoupancaSummary<
+  TData = Awaited<ReturnType<typeof getPoupancaSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPoupancaSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPoupancaSummaryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all savings entries
+ */
+export const getListPoupancaEntriesUrl = () => {
+  return `/api/poupanca/entries`;
+};
+
+export const listPoupancaEntries = async (
+  options?: RequestInit,
+): Promise<PoupancaEntry[]> => {
+  return customFetch<PoupancaEntry[]>(getListPoupancaEntriesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListPoupancaEntriesQueryKey = () => {
+  return [`/api/poupanca/entries`] as const;
+};
+
+export const getListPoupancaEntriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPoupancaEntries>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPoupancaEntries>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPoupancaEntriesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPoupancaEntries>>
+  > = ({ signal }) => listPoupancaEntries({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPoupancaEntries>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListPoupancaEntriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPoupancaEntries>>
+>;
+export type ListPoupancaEntriesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all savings entries
+ */
+
+export function useListPoupancaEntries<
+  TData = Awaited<ReturnType<typeof listPoupancaEntries>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPoupancaEntries>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListPoupancaEntriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a savings entry
+ */
+export const getCreatePoupancaEntryUrl = () => {
+  return `/api/poupanca/entries`;
+};
+
+export const createPoupancaEntry = async (
+  createPoupancaEntryBody: CreatePoupancaEntryBody,
+  options?: RequestInit,
+): Promise<PoupancaEntry> => {
+  return customFetch<PoupancaEntry>(getCreatePoupancaEntryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPoupancaEntryBody),
+  });
+};
+
+export const getCreatePoupancaEntryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPoupancaEntry>>,
+    TError,
+    { data: BodyType<CreatePoupancaEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPoupancaEntry>>,
+  TError,
+  { data: BodyType<CreatePoupancaEntryBody> },
+  TContext
+> => {
+  const mutationKey = ["createPoupancaEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPoupancaEntry>>,
+    { data: BodyType<CreatePoupancaEntryBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPoupancaEntry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePoupancaEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPoupancaEntry>>
+>;
+export type CreatePoupancaEntryMutationBody = BodyType<CreatePoupancaEntryBody>;
+export type CreatePoupancaEntryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a savings entry
+ */
+export const useCreatePoupancaEntry = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPoupancaEntry>>,
+    TError,
+    { data: BodyType<CreatePoupancaEntryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createPoupancaEntry>>,
+  TError,
+  { data: BodyType<CreatePoupancaEntryBody> },
+  TContext
+> => {
+  return useMutation(getCreatePoupancaEntryMutationOptions(options));
+};
+
+/**
+ * @summary Delete a savings entry
+ */
+export const getDeletePoupancaEntryUrl = (id: number) => {
+  return `/api/poupanca/entries/${id}`;
+};
+
+export const deletePoupancaEntry = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletePoupancaEntryUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePoupancaEntryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePoupancaEntry>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePoupancaEntry>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deletePoupancaEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePoupancaEntry>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deletePoupancaEntry(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePoupancaEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePoupancaEntry>>
+>;
+
+export type DeletePoupancaEntryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a savings entry
+ */
+export const useDeletePoupancaEntry = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePoupancaEntry>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePoupancaEntry>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePoupancaEntryMutationOptions(options));
 };

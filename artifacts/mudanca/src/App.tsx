@@ -12,6 +12,7 @@ import Charts from "@/pages/Charts";
 import Timeline from "@/pages/Timeline";
 import Reports from "@/pages/Reports";
 import Settings from "@/pages/Settings";
+import Poupanca from "@/pages/Poupanca";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/graficos" component={Charts} />
         <Route path="/timeline" component={Timeline} />
         <Route path="/relatorios" component={Reports} />
+        <Route path="/poupanca" component={Poupanca} />
         <Route path="/configuracoes" component={Settings} />
         <Route component={NotFound} />
       </Switch>

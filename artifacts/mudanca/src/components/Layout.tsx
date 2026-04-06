@@ -9,6 +9,7 @@ import {
   Clock, 
   FileText, 
   Settings,
+  PiggyBank,
   Menu,
   X
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from 
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/poupanca", label: "Poupança", icon: PiggyBank },
   { href: "/itens", label: "Itens", icon: List },
   { href: "/categorias", label: "Categorias", icon: Tags },
   { href: "/graficos", label: "Gráficos", icon: BarChart3 },

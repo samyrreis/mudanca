@@ -30,10 +30,12 @@ artifacts-monorepo/
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
 │       └── src/schema/
-│           ├── items.ts    # Moving items table
-│           └── budget.ts   # Budget settings table
+│           ├── items.ts      # Moving items table
+│           ├── budget.ts     # Budget settings table
+│           └── poupanca.ts   # Savings entries table
+│       └── src/seed.ts       # Auto-seed function (called on API startup)
 ├── scripts/
-│   └── src/seed.ts         # DB seed script (87 items)
+│   └── src/seed.ts           # Manual DB seed script (87 items)
 └── ...
 ```
 
@@ -45,6 +47,7 @@ artifacts-monorepo/
 - **Charts**: bar chart (planned vs real by category), pie (spending distribution), top 10 expensive items
 - **Timeline**: chronological purchase history
 - **Reports**: tabular view with CSV export
+- **Poupança**: savings tracker — register deposits, track balance (saved - spent), progress bar toward total goal (R$51,244), auto-deducts when items are purchased
 - **Settings**: budget settings per category, general notes, dark/light mode toggle
 
 ## API Routes
@@ -58,16 +61,22 @@ artifacts-monorepo/
 - `GET /api/dashboard/top-itens` — top 10 items by planned value
 - `GET /api/dashboard/alertas` — smart alerts
 - `GET/PUT /api/budget` — budget settings
+- `GET /api/poupanca/summary` — savings summary (totalGuardado, totalGasto, saldo, meta)
+- `GET/POST /api/poupanca/entries` — savings entries
+- `DELETE /api/poupanca/entries/:id` — delete entry
 
 ## DB Schema
 
 - `items` table — all moving items with financial tracking fields
 - `budget` table — single-row budget settings per category + general notes
+- `poupanca_entries` table — savings entries (deposits/withdrawals)
 
-## Seed
+## Auto-seed
 
-Run: `pnpm --filter @workspace/scripts run seed`
-Pre-loads 87 items across Essencial (40), Básico (37), Luxo (10) categories.
+`lib/db/src/seed.ts` exports `autoSeed()` — called automatically at API server startup.
+Seeds 87 items + default budget if the DB is empty. Works in both dev and production.
+
+Manual seed: `pnpm --filter @workspace/scripts run seed`
 
 ## TypeScript & Composite Projects
 
@@ -80,7 +89,7 @@ Every package extends `tsconfig.base.json`. Root `tsconfig.json` lists all lib p
 
 ### `artifacts/mudanca` (`@workspace/mudanca`)
 
-React + Vite frontend. Routes: `/` (dashboard), `/itens`, `/categorias`, `/graficos`, `/timeline`, `/relatorios`, `/configuracoes`.
+React + Vite frontend. Routes: `/` (dashboard), `/poupanca`, `/itens`, `/categorias`, `/graficos`, `/timeline`, `/relatorios`, `/configuracoes`.
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 

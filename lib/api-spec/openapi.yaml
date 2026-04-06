@@ -15,6 +15,8 @@ tags:
     description: Dashboard summary and KPIs
   - name: budget
     description: Budget settings
+  - name: poupanca
+    description: Savings tracker
 paths:
   /healthz:
     get:
@@ -297,6 +299,66 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Budget"
+
+  /poupanca/summary:
+    get:
+      operationId: getPoupancaSummary
+      tags: [poupanca]
+      summary: Get savings summary
+      responses:
+        "200":
+          description: Savings summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoupancaSummary"
+
+  /poupanca/entries:
+    get:
+      operationId: listPoupancaEntries
+      tags: [poupanca]
+      summary: List all savings entries
+      responses:
+        "200":
+          description: List of savings entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PoupancaEntry"
+    post:
+      operationId: createPoupancaEntry
+      tags: [poupanca]
+      summary: Create a savings entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePoupancaEntryBody"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoupancaEntry"
+
+  /poupanca/entries/{id}:
+    delete:
+      operationId: deletePoupancaEntry
+      tags: [poupanca]
+      summary: Delete a savings entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
 components:
   schemas:
@@ -637,3 +699,66 @@ components:
           type: ["number", "null"]
         notasGerais:
           type: ["string", "null"]
+
+    PoupancaEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        descricao:
+          type: string
+        valor:
+          type: number
+        tipo:
+          type: string
+        data:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - descricao
+        - valor
+        - tipo
+        - data
+        - createdAt
+
+    CreatePoupancaEntryBody:
+      type: object
+      properties:
+        descricao:
+          type: string
+        valor:
+          type: number
+        tipo:
+          type: string
+        data:
+          type: string
+      required:
+        - descricao
+        - valor
+        - tipo
+        - data
+
+    PoupancaSummary:
+      type: object
+      properties:
+        totalGuardado:
+          type: number
+        totalGasto:
+          type: number
+        saldoDisponivel:
+          type: number
+        totalPlanejado:
+          type: number
+        faltaParaMeta:
+          type: number
+        percentualMeta:
+          type: number
+      required:
+        - totalGuardado
+        - totalGasto
+        - saldoDisponivel
+        - totalPlanejado
+        - faltaParaMeta
+        - percentualMeta

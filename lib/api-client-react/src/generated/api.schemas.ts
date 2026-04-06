@@ -204,6 +204,31 @@ export interface UpdateBudgetBody {
   notasGerais?: string | null;
 }
 
+export interface PoupancaEntry {
+  id: number;
+  descricao: string;
+  valor: number;
+  tipo: string;
+  data: string;
+  createdAt: string;
+}
+
+export interface CreatePoupancaEntryBody {
+  descricao: string;
+  valor: number;
+  tipo: string;
+  data: string;
+}
+
+export interface PoupancaSummary {
+  totalGuardado: number;
+  totalGasto: number;
+  saldoDisponivel: number;
+  totalPlanejado: number;
+  faltaParaMeta: number;
+  percentualMeta: number;
+}
+
 export type ListItemsParams = {
   /**
    * @nullable
