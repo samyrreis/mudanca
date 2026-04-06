@@ -1,0 +1,5 @@
+{
+  "buildCommand": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/mudanca build",
+  "outputDirectory": "artifacts/mudanca/dist/public",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/dist
+**/.git
+artifacts/mudanca
+artifacts/mockup-sandbox
+attached_assets
+.local
+scripts
